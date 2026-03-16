@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+
+{% block title %}Mental Health Prediction{% endblock title %}
+
+{% block body %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="text-center mb-4 animate__animated animate__bounceIn">
+                <i class="bi bi-emoji-smile-fill text-warning" style="font-size: 4rem; color: #f39c12;"></i>
+                <h1 class="mt-3 text-truncate" style="color: #d68910;">Mental Health Assessment</h1>
+                <p class="text-muted text-truncate">Evaluate your mental well-being using behavioral metrics</p>
+
+                {% if error %}
+                <div class="alert alert-danger mt-4 animate__animated animate__fadeIn">
+                    <h4 class="mb-0">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        Error: {{ error }}
+                    </h4>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="card shadow-lg border-0 rounded-3 animate__animated animate__fadeIn mb-5 bg-light" style="background-image: linear-gradient(135deg, #f8f9fa 0%, #f8f9fa 100%);">
+                <div class="card-body p-5">
+                    <form method="post" action="/mental" class="needs-validation" novalidate>
+                        {% csrf_token %}
+                        <div class="row g-4">
+                            <!-- Age -->
+                            <div class="col-md-6">
+                                <div class="form-floating input-group-hover">
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-primary bg-opacity-10"><i class="bi bi-calendar-event text-primary"></i></span>
+                                        <input type="number" step="any" class="form-control" id="age" name="age" placeholder="Age (e.g. 30)" required>
+                                        <div class="invalid-feedback">Please enter age.</div>
+                                    </div>
+                                    <small class="text-muted">Your Age</small>
+                                </div>
+                            </div>
+                            <!-- Sleep Hours -->
+                            <div class="col-md-6">
+                                <div class="form-floating input-group-hover">
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-info bg-opacity-10"><i class="bi bi-moon-stars text-info"></i></span>
+                                        <input type="number" step="any" class="form-control" id="sleep_hours" name="sleep_hours" placeholder="Avg Sleep Hours (e.g. 7-9 is normal)" required>
+                                        <div class="invalid-feedback">Please enter average sleep hours.</div>
+                                    </div>
+                                    <small class="text-muted">Average sleep hours per night</small>
+                                </div>
+                            </div>
+                            <!-- Stress Level -->
+                            <div class="col-md-12">
+                                <div class="form-floating input-group-hover">
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-danger bg-opacity-10"><i class="bi bi-lightning-charge text-danger"></i></span>
+                                        <input type="number" step="any" class="form-control" id="stress_level" name="stress_level" placeholder="Stress Level (e.g. 3, Normal: 1-4)" min="1" max="10" required>
+                                        <div class="invalid-feedback">Please enter stress level between 1 and 10.</div>
+                                    </div>
+                                    <small class="text-muted">Self-reported stress level (1 = Low, 10 = High)</small>
+                                </div>
+                            </div>
+                            <!-- Physical Activity -->
+                            <div class="col-md-6">
+                                <div class="form-floating input-group-hover">
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-success bg-opacity-10"><i class="bi bi-person-walking text-success"></i></span>
+                                        <input type="number" step="any" class="form-control" id="physical_activity" name="physical_activity" placeholder="Activity Days (e.g. 4, Normal: 3-5)" min="0" max="7" required>
+                                        <div class="invalid-feedback">Please enter days of physical activity.</div>
+                                    </div>
+                                    <small class="text-muted">Days of physical activity per week</small>
+                                </div>
+                            </div>
+                            <!-- Social Interactions -->
+                            <div class="col-md-6">
+                                <div class="form-floating input-group-hover">
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-purple bg-opacity-10"><i class="bi bi-people text-purple"></i></span>
+                                        <input type="number" step="any" class="form-control" id="social" name="social" placeholder="Social Interactions (e.g. 7, Normal: 5-10)" required>
+                                        <div class="invalid-feedback">Please enter amount of social interactions.</div>
+                                    </div>
+                                    <small class="text-muted">Social interactions per week</small>
+                                </div>
+                            </div>
+
+                            <div class="col-12 mt-4">
+                                <button type="submit" class="btn btn-gradient-warning w-100 py-3 text-truncate">
+                                    <i class="bi bi-brain me-2"></i>
+                                    Get Mental Well-being Assessment
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            {% if output %}
+            <div id="prediction-result" class="card shadow-lg border-0 rounded-3 animate__animated animate__fadeIn mb-5">
+                <div class="card-header bg-gradient text-white text-center py-4" 
+                     style="background: linear-gradient(135deg, {% if 'High' in output %}#e74c3c, #c0392b{% else %}#2ecc71, #27ae60{% endif %});">
+                    <div class="header-icons d-flex justify-content-center gap-4 mb-3">
+                        <div class="icon-wrapper">
+                            <i class="bi {% if 'High' in output %}bi-exclamation-triangle-fill{% else %}bi-shield-check-fill{% endif %} text-white" style="font-size: 2rem;"></i>
+                        </div>
+                    </div>
+                    <h3 class="text-white mb-0">Assessment Result</h3>
+                </div>
+                <div class="card-body p-5 text-center">
+                    <h2 class="mb-4">You are predicted to have a <span class="fw-bold {% if 'High' in output %}text-danger{% else %}text-success{% endif %}">{{ output }}</span></h2>
+                    {% if 'High' in output %}
+                    <div class="alert alert-warning">
+                        <i class="bi bi-info-circle me-2"></i>
+                        Please consider reaching out to a mental health professional, therapist, or counselor for support.
+                    </div>
+                    {% else %}
+                    <div class="alert alert-success">
+                        <i class="bi bi-info-circle me-2"></i>
+                        You seem to have good mental well-being! Keep up the good habits, like adequate sleep and social interactions.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <style>
+        .btn-gradient-warning {
+            background: linear-gradient(135deg, #f39c12 0%, #d68910 100%);
+            color: white;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-gradient-warning:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(243,156,18,0.4);
+            color: white;
+            animation: pulse-warning 1.5s infinite;
+        }
+
+        @keyframes pulse-warning {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+
+        .icon-wrapper {
+            background: rgba(255,255,255,0.2);
+            padding: 1rem;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .form-control {
+            border-radius: 0 15px 15px 0;
+            border: 1px solid #ced4da;
+            transition: all 0.3s ease;
+        }
+
+        .input-group-text {
+            border-radius: 15px 0 0 15px;
+            border: 1px solid #ced4da;
+            transition: all 0.3s ease;
+        }
+    </style>
+
+    <script>
+        {% if output or error %}
+        document.addEventListener("DOMContentLoaded", function() {
+            setTimeout(function() {
+                var target = document.getElementById('prediction-result') || document.querySelector('.alert-danger');
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                } else {
+                    window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+                }
+            }, 100);
+        });
+        {% endif %}
+    </script>
+</div>
+{% endblock body %}

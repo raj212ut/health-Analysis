@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+
+{% block title %}About{% endblock title %}
+
+{% block body %}
+<div class="position-relative p-5 text-center text-muted bg-body animate__animated animate__fadeIn" style="font-family: 'Open Sans', sans-serif;">
+    <div class="icon-container mb-4 animate__animated animate__bounceIn" style="font-size: 3rem;">
+        <i class="bi bi-heart-pulse-fill text-danger"></i>
+        <i class="bi bi-activity text-success mx-3"></i>
+        <i class="bi bi-clipboard2-pulse text-primary"></i>
+    </div>
+    <h1 class="text-body-emphasis animate__animated animate__fadeInDown" style="animation-delay: 0.3s; font-size: 2.5rem; font-weight: bold; color: #007bff;">About Us</h1>
+    <div class="col-lg-6 mx-auto mb-4 animate__animated animate__fadeIn" style="animation-delay: 0.5s; font-size: 1.2rem; border-radius: 10px; padding: 20px; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);">
+      <p style="color: #007bff; font-weight: bold;">Welcome to our Diabetes Prediction Model project.</p>
+      <p style="color: #abcbec;">This machine learning-based tool helps assess diabetes risk by analyzing key health parameters. Our goal is to provide accurate, accessible diabetes risk assessment to support early detection and better health outcomes.</p>
+      <ul style="list-style-type: disc; padding-left: 20px;">
+        <p style="color: #007bff; font-weight: bold;"><strong>Key Features</strong></p>
+        <li style="color: #007bff; font-style: italic;">Advanced machine learning algorithms for accurate predictions</li>
+        <li style="color: #007bff; font-style: italic;">User-friendly interface for easy input and assessment</li>
+        <li style="color: #007bff; font-style: italic;">Analysis of multiple health metrics for comprehensive risk assessment</li>
+        <li style="color: #007bff; font-style: italic;">Personalized results for informed lifestyle changes</li>
+      </ul>
+      <p style="color: #abcbec;">Our model leverages advanced machine learning algorithms to analyze a range of health metrics, including blood glucose levels, blood pressure, body mass index (BMI), and other relevant factors. By processing this data, our model can identify patterns and correlations that are indicative of diabetes risk.</p>
+      <p style="color: #abcbec;">The machine learning algorithms used in our model are trained on a large dataset of patient records, ensuring that the predictions are based on real-world examples. The algorithms are designed to learn from the data and improve over time, allowing for increasingly accurate predictions.</p>
+      <p style="color: #abcbec;">Our model is designed to be user-friendly and accessible, allowing individuals to input their health metrics and receive a personalized diabetes risk assessment. This information can be used to inform lifestyle changes, facilitate early intervention, and improve health outcomes.</p>
+    </div>
+    <div class="quote-container animate__animated animate__fadeIn" style="animation-delay: 0.6s; border-radius: 10px; padding: 20px;">
+        <p class="quote text-center mb-4" style="font-size: 1.2rem; font-style: italic; color: #d70510;"><strong>"Health is the greatest wealth." - Virgil</strong></p>
+        <p class="quote text-center mb-4" style="font-size: 1.2rem; font-style: italic; color: #d70510;"><strong>"The greatest wealth is to live content with little." - Plato</strong></p>
+        <p class="quote text-center mb-4" style="font-size: 1.2rem; font-style: italic; color: #d70510;"><strong>"Health is not valued until sickness comes." - Thomas Fuller</strong></p>
+    </div>
+    <a href="/diabete" class="btn btn-primary px-5 mb-5 btn-hover-effect animate__animated animate__bounceIn" style="animation-delay: 0.7s; font-size: 1.2rem; background: #007bff; color: white; border: none; border-radius: 10px; cursor: pointer;">
+      <i class="bi bi-graph-up me-2"></i>Try Prediction
+    </a>
+    
+    <div class="background-animation"></div>
+    <div class="floating-circles"></div>
+</div>
+
+<style>
+.btn-hover-effect {
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    border-radius: 25px;
+}
+
+.btn-hover-effect:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    background: linear-gradient(45deg, #007bff, #00bfff);
+}
+
+.background-animation {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(120deg, 
+        rgba(0,123,255,0.1), 
+        rgba(0,191,255,0.1),
+        rgba(0,255,191,0.1),
+        rgba(191,0,255,0.1));
+    background-size: 300% 300%;
+    z-index: -1;
+    animation: gradientBG 15s ease infinite;
+}
+
+.floating-circles::before,
+.floating-circles::after {
+    content: '';
+    position: absolute;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.1);
+    backdrop-filter: blur(5px);
+    animation: float 6s infinite;
+}
+
+.floating-circles::before {
+    left: 10%;
+    animation-delay: 0s;
+}
+
+.floating-circles::after {
+    right: 10%;
+    animation-delay: 3s;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-20px) scale(1.1); }
+}
+
+@keyframes gradientBG {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+.icon-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+}
+
+.icon-container::after {
+    content: '';
+    position: absolute;
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, 
+        transparent,
+        rgba(0,123,255,0.2),
+        rgba(0,123,255,0.2),
+        transparent);
+    bottom: -10px;
+}
+
+.icon-container i {
+    transition: all 0.3s ease;
+    position: relative;
+}
+
+.icon-container i:hover {
+    transform: scale(1.2);
+    text-shadow: 0 0 15px currentColor;
+}
+
+.icon-container i::after {
+    content: '';
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: currentColor;
+    filter: blur(20px);
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.icon-container i:hover::after {
+    opacity: 0.3;
+}
+</style>
+
+{% endblock body %}

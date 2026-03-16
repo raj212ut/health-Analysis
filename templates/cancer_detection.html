@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+
+{% block title %}Cancer Detection{% endblock title %}
+
+{% block body %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="text-center mb-4 animate__animated animate__bounceIn">
+                <i class="bi bi-lungs-fill text-purple" style="font-size: 4rem; color: #8e44ad;"></i>
+                <h1 class="mt-3 text-truncate" style="color: #8e44ad;">Breast Cancer Risk Assessment</h1>
+                <p class="text-muted text-truncate">Enter tumor measurements for AI analysis</p>
+
+                {% if error %}
+                <div class="alert alert-danger mt-4 animate__animated animate__fadeIn">
+                    <h4 class="mb-0">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        Error: {{ error }}
+                    </h4>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="card shadow-lg border-0 rounded-3 animate__animated animate__fadeIn mb-5 bg-light" style="background-image: linear-gradient(135deg, #f8f9fa 0%, #f8f9fa 100%);">
+                <div class="card-body p-5">
+                    <form method="post" action="/cancer" class="needs-validation" novalidate>
+                        {% csrf_token %}
+                        <div class="row g-4">
+                            <!-- Radius -->
+                            <div class="col-md-12">
+                                <div class="form-floating input-group-hover">
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-primary bg-opacity-10"><i class="bi bi-record-circle text-primary"></i></span>
+                                        <input type="number" step="any" class="form-control" id="radius" name="radius" placeholder="Mean Radius (e.g. 14.0)" required>
+                                        <div class="invalid-feedback">Please enter mean radius.</div>
+                                    </div>
+                                    <small class="text-muted">Mean Radius of cell nuclei</small>
+                                </div>
+                            </div>
+                            <!-- Texture -->
+                            <div class="col-md-12">
+                                <div class="form-floating input-group-hover">
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-info bg-opacity-10"><i class="bi bi-texture text-info"></i></span>
+                                        <input type="number" step="any" class="form-control" id="texture" name="texture" placeholder="Mean Texture (e.g. 19.0)" required>
+                                        <div class="invalid-feedback">Please enter mean texture.</div>
+                                    </div>
+                                    <small class="text-muted">Mean Texture (standard deviation of gray-scale values)</small>
+                                </div>
+                            </div>
+                            <!-- Perimeter -->
+                            <div class="col-md-12">
+                                <div class="form-floating input-group-hover">
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-success bg-opacity-10"><i class="bi bi-circle text-success"></i></span>
+                                        <input type="number" step="any" class="form-control" id="perimeter" name="perimeter" placeholder="Mean Perimeter (e.g. 90.0)" required>
+                                        <div class="invalid-feedback">Please enter mean perimeter.</div>
+                                    </div>
+                                    <small class="text-muted">Mean Perimeter of the core tumor</small>
+                                </div>
+                            </div>
+                            <!-- Area -->
+                            <div class="col-md-12">
+                                <div class="form-floating input-group-hover">
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-warning bg-opacity-10"><i class="bi bi-square-fill text-warning"></i></span>
+                                        <input type="number" step="any" class="form-control" id="area" name="area" placeholder="Mean Area (e.g. 600.0)" required>
+                                        <div class="invalid-feedback">Please enter mean area.</div>
+                                    </div>
+                                    <small class="text-muted">Mean Area of the core tumor</small>
+                                </div>
+                            </div>
+                            <!-- Smoothness -->
+                            <div class="col-md-12">
+                                <div class="form-floating input-group-hover">
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-danger bg-opacity-10"><i class="bi bi-bezier text-danger"></i></span>
+                                        <input type="number" step="any" class="form-control" id="smoothness" name="smoothness" placeholder="Mean Smoothness (e.g. 0.09)" required>
+                                        <div class="invalid-feedback">Please enter mean smoothness.</div>
+                                    </div>
+                                    <small class="text-muted">Mean Smoothness (local variation in radius lengths)</small>
+                                </div>
+                            </div>
+
+                            <div class="col-12 mt-4">
+                                <button type="submit" class="btn btn-gradient-purple w-100 py-3 text-truncate">
+                                    <i class="bi bi-microscope me-2"></i>
+                                    Analyze Cells
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            {% if output %}
+            <div id="prediction-result" class="card shadow-lg border-0 rounded-3 animate__animated animate__fadeIn mb-5">
+                <div class="card-header bg-gradient text-white text-center py-4" 
+                     style="background: linear-gradient(135deg, {% if 'Malignant' in output %}#e74c3c, #c0392b{% else %}#2ecc71, #27ae60{% endif %});">
+                    <div class="header-icons d-flex justify-content-center gap-4 mb-3">
+                        <div class="icon-wrapper">
+                            <i class="bi {% if 'Malignant' in output %}bi-exclamation-triangle-fill{% else %}bi-shield-check-fill{% endif %} text-white" style="font-size: 2rem;"></i>
+                        </div>
+                    </div>
+                    <h3 class="text-white mb-0">Analysis Result</h3>
+                </div>
+                <div class="card-body p-5 text-center">
+                    <h2 class="mb-4">The cells are predicted to be <span class="fw-bold {% if 'Malignant' in output %}text-danger{% else %}text-success{% endif %}">{{ output }}</span></h2>
+                    {% if 'Malignant' in output %}
+                    <div class="alert alert-danger">
+                        <i class="bi bi-info-circle me-2"></i>
+                        Please highly consider seeing an oncologist immediately for further tests.
+                    </div>
+                    {% else %}
+                    <div class="alert alert-success">
+                        <i class="bi bi-info-circle me-2"></i>
+                        The tumor appears benign. Continue to monitor and get regular check-ups.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <style>
+        .btn-gradient-purple {
+            background: linear-gradient(135deg, #8e44ad 0%, #6c3483 100%);
+            color: white;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-gradient-purple:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(142,68,173,0.4);
+            color: white;
+            animation: pulse-purple 1.5s infinite;
+        }
+
+        @keyframes pulse-purple {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+
+        .icon-wrapper {
+            background: rgba(255,255,255,0.2);
+            padding: 1rem;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .form-control {
+            border-radius: 0 15px 15px 0;
+            border: 1px solid #ced4da;
+            transition: all 0.3s ease;
+        }
+
+        .input-group-text {
+            border-radius: 15px 0 0 15px;
+            border: 1px solid #ced4da;
+            transition: all 0.3s ease;
+        }
+    </style>
+
+    <script>
+        {% if output or error %}
+        document.addEventListener("DOMContentLoaded", function() {
+            setTimeout(function() {
+                var target = document.getElementById('prediction-result') || document.querySelector('.alert-danger');
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                } else {
+                    window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+                }
+            }, 100);
+        });
+        {% endif %}
+    </script>
+</div>
+{% endblock body %}
